@@ -20,4 +20,7 @@ public class User {
     private String phone;
     private String picture;
 
+    public User(long id, String username, String email) {
+        
+    }
 }

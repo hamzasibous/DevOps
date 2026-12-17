@@ -21,9 +21,6 @@ class UserController {
         return userDAO.findAll();
     }
 
-    @GetMapping(value="/user/id")
     public Optional<User> getAUser(@PathVariable int id) {
-
-        return userDAO.findById((long) id);
     }
 }

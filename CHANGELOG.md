@@ -24,7 +24,7 @@ Auteurs : Hanae El Haddani (`Hanae02-elhd`) et Hamza Sibous (`hamzasibous`).
 * Ajout du rapport PDF `rapport/CICD_Hanae_El_haddani_hamza_sibous.pdf` (11 pages)
   et des 11 captures d'écran dans `rapport/captures/`.
 * Mise à jour de `tp1/README.md` avec les liens vers le pipeline, les preuves et le rapport.
-* Révision finale du rapport PDF : réécriture narrative, mise en page resserrée, noms des auteurs normalisés (Hanae El Haddani & Hamza Sibous) et retrait des éléments superflus de la couverture.
+* Révision finale du rapport PDF : réécriture narrative, mise en page resserrée, noms des auteurs normalisés (Hanae El Haddani & Hamza Sibous), retrait des éléments superflus de la couverture et ajout de la capture des contributeurs GitHub.
 
 ### Hanae El Haddani
 

@@ -47,7 +47,25 @@ nouveau run s'exécute sans intervention manuelle et la réponse HTTP archivée
 montre la nouvelle valeur — c'est la preuve que le code modifié a été
 reconstruit, republié et redéployé.
 
-## 5. Reproduire en local
+## 5. Résultats obtenus (20 décembre 2026)
+
+| Run | Commit | Build | Packaging | Déploiement | Version répondue |
+|---|---|---|---|---|---|
+| 1 | `675395c` | success | success | success | `1.0.0` |
+| 2 (après modification du code) | `5170b39` | success | success | success | `1.1.0` |
+
+* Image run 1 : `ghcr.io/hamzasibous/devops:sha-675395ceb334fd7163153902e89be7472fea1bd7`
+  (digest `sha256:bcb8dac6…f043`)
+* Image run 2 : `ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed`
+  (digest `sha256:b77221c6…0bea`)
+* Journaux complets et réponses HTTP : [`evidence/`](evidence/)
+* Captures d'écran : [`rapport/captures/`](rapport/captures/)
+* Rapport PDF : [`rapport/CICD_Hanae_El_haddani_hamza_sibous.pdf`](rapport/CICD_Hanae_El_haddani_hamza_sibous.pdf)
+
+Le second run a été déclenché uniquement par le push du changement de version :
+aucune intervention manuelle n'a eu lieu entre les deux.
+
+## 6. Reproduire en local
 
 ```bash
 cd tp1 && mvn -B clean verify

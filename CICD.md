@@ -65,7 +65,27 @@ reconstruit, republié et redéployé.
 Le second run a été déclenché uniquement par le push du changement de version :
 aucune intervention manuelle n'a eu lieu entre les deux.
 
-## 6. Reproduire en local
+## 6. Documentation complémentaire et vérification
+
+* [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) — référence détaillée de tous les
+  endpoints, de l'enveloppe de pagination, des règles de validation et des codes d'erreur.
+* [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — structure de l'application, image
+  Docker multi-étages et séquence du pipeline (schémas Mermaid).
+* [`tp1/src/test/java/com/devops/tp1/PipelineContractTest.java`](tp1/src/test/java/com/devops/tp1/PipelineContractTest.java)
+  — tests de contrat exécutés par le job Build (endpoint `/api/info`, pagination,
+  relations imbriquées, erreurs).
+* [`scripts/verify-deployment.sh`](scripts/verify-deployment.sh) — vérification
+  post-déploiement réutilisable : attend l'API, contrôle `/api/info` et `/api/users`.
+
+```bash
+chmod +x scripts/verify-deployment.sh
+./scripts/verify-deployment.sh http://localhost:8080
+```
+
+Ces livrables ont été rédigés et implémentés par **Hanae El haddani**, qui apparaît
+comme auteure des commits correspondants dans l'historique GitHub.
+
+## 7. Reproduire en local
 
 ```bash
 cd tp1 && mvn -B clean verify

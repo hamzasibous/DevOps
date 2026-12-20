@@ -1,0 +1,48 @@
+$ docker pull ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed
+sha-5170b39a017eea0a1e37db19ed30b03e608596ed: Pulling from hamzasibous/devops
+44136fa355b3: Already exists
+64ead124f30b: Pulling fs layer
+4072d80f1a35: Pulling fs layer
+f6e300502851: Pulling fs layer
+64ff769b0121: Pulling fs layer
+c2d34507a29a: Pulling fs layer
+fb81ffb10102: Pulling fs layer
+469d6a4aaa4e: Pulling fs layer
+4072d80f1a35: Download complete
+64ff769b0121: Download complete
+fb81ffb10102: Download complete
+85f027ad5104: Download complete
+469d6a4aaa4e: Download complete
+c2d34507a29a: Download complete
+64ead124f30b: Download complete
+f6e300502851: Download complete
+c2d34507a29a: Pull complete
+64ead124f30b: Pull complete
+469d6a4aaa4e: Pull complete
+4072d80f1a35: Pull complete
+64ff769b0121: Pull complete
+fb81ffb10102: Pull complete
+f6e300502851: Pull complete
+Digest: sha256:b77221c664e86a193b3b8bdea61173a2fec07db270dc678a3dd334d35a510bea
+Status: Downloaded newer image for ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed
+ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed
+
+$ IMAGE=ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed docker compose -f docker-compose.yml up -d
+ Network devops_default Creating 
+ Network devops_default Created 
+ Container ml-registry-api Creating 
+ Container ml-registry-api Created 
+ Container ml-registry-api Starting 
+ Container ml-registry-api Started 
+
+$ docker compose ps
+NAME              IMAGE                                                                     COMMAND                  SERVICE   CREATED         STATUS                  PORTS
+ml-registry-api   ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed   "java -jar /app/app.…"   api       7 seconds ago   Up Less than a second   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+
+$ curl -i http://localhost:8080/api/info
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 80
+Date: Sun, 20 Dec 2026 11:33:44 GMT
+
+{"database":"H2 en memoire","application":"ML Model Registry","version":"1.1.0"}

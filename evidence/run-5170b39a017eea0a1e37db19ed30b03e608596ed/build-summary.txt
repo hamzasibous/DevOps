@@ -1,0 +1,9 @@
+job=build
+commit=5170b39a017eea0a1e37db19ed30b03e608596ed
+java=openjdk version "17.0.21.1" 2026-11-17
+result=success
+---- resume Maven ----
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.640 s -- in com.devops.tp1.ApiEndToEndTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.856 s -- in com.devops.tp1.Tp1ApplicationTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

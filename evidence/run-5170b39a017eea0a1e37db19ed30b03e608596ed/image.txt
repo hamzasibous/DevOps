@@ -1,0 +1,5 @@
+=== Image publiee dans GitHub Container Registry ===
+ghcr.io/hamzasibous/devops:sha-5170b39a017eea0a1e37db19ed30b03e608596ed
+ghcr.io/hamzasibous/devops:latest
+Digest : sha256:b77221c664e86a193b3b8bdea61173a2fec07db270dc678a3dd334d35a510bea
+Commit d'origine : 5170b39a017eea0a1e37db19ed30b03e608596ed

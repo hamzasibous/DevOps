@@ -15,7 +15,7 @@ import java.util.Map;
 @RequestMapping("/api")
 public class InfoController {
 
-    private static final String VERSION = "1.0.0";
+    private static final String VERSION = "1.1.0";
 
     @GetMapping("/info")
     public Map<String, String> info() {

@@ -1,0 +1,18 @@
+# ---------------------------------------------------------------------------
+# Devoir 2 - deploiement de l'API depuis l'image publiee dans GHCR
+#
+# La base de donnees est H2 en memoire, embarquee dans l'application
+# (jdbc:h2:mem:TP1DB) : aucun conteneur de base supplementaire n'est requis.
+# Compose reste utilise pour demarrer l'application de maniere reproductible
+# et permettre d'ajouter une base externe plus tard sans changer le pipeline.
+#
+# Usage local :
+#   IMAGE=ghcr.io/hamzasibous/devops:sha-<commit> docker compose up -d
+# ---------------------------------------------------------------------------
+services:
+  api:
+    image: ${IMAGE:-ghcr.io/hamzasibous/devops:latest}
+    container_name: ml-registry-api
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    restart: unless-stopped

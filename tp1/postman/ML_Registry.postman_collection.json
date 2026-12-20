@@ -1,0 +1,367 @@
+{
+  "info": {
+    "_postman_id": "7c2f1a5e-9b3d-4f21-8e6a-1d0c4b7a9f31",
+    "name": "ML Model Registry API - Devoir 1",
+    "description": "Collection complète : utilisateurs, modèles, évaluations, tags et cas d'erreur. Les identifiants créés sont capturés automatiquement dans les variables de collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "userId", "value": "1" },
+    { "key": "modelId", "value": "1" },
+    { "key": "createdUserId", "value": "" },
+    { "key": "createdModelId", "value": "" },
+    { "key": "createdEvaluationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Utilisateurs",
+      "item": [
+        {
+          "name": "Liste des utilisateurs (tri inscription, pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=0&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultation d'un utilisateur (complet)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Création d'un utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('createdUserId', pm.response.json().id);",
+                  "    console.log('createdUserId = ' + pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Amina\",\n  \"lastName\": \"Bennani\",\n  \"email\": \"amina{{$randomInt}}@exemple.ma\",\n  \"organization\": \"DataLab\",\n  \"dateOfBirth\": \"1995-04-10\",\n  \"phone\": \"+212 600 000 000\",\n  \"title\": \"miss\",\n  \"location\": {\n    \"street\": \"10 Rue Atlas\",\n    \"city\": \"Rabat\",\n    \"state\": \"Rabat\",\n    \"country\": \"Morocco\",\n    \"timezone\": \"+1:00\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Mise à jour partielle (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Amina Modifiee\",\n  \"organization\": \"Nouvelle Organisation\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{createdUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{createdUserId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Erreur : modification de email interdite",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"autre@exemple.ma\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{createdUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{createdUserId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Suppression d'un utilisateur (cascade)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/users/{{createdUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{createdUserId}}"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Modèles ML",
+      "item": [
+        {
+          "name": "Liste des modèles (tri publication, pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/models?page=0&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "models"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modèles d'un utilisateur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/models", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}", "models"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Modèles portant un tag",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/tags/nlp/models", "host": ["{{baseUrl}}"], "path": ["api", "tags", "nlp", "models"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultation d'un modèle (complet)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/models/{{modelId}}", "host": ["{{baseUrl}}"], "path": ["api", "models", "{{modelId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Création d'un modèle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('createdModelId', pm.response.json().id);",
+                  "    console.log('createdModelId = ' + pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Modele-Postman\",\n  \"description\": \"Un modele de demonstration pour la collection Postman\",\n  \"framework\": \"sklearn\",\n  \"version\": \"1.0.0\",\n  \"artifactUrl\": \"https://artifacts.exemple.fr/modele-postman.zip\",\n  \"downloads\": 0,\n  \"tags\": [\"demo\", \"classification\"],\n  \"owner\": \"{{userId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/models", "host": ["{{baseUrl}}"], "path": ["api", "models"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Mise à jour partielle (downloads, tags)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"downloads\": 42,\n  \"tags\": [\"demo\", \"mis-a-jour\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/models/{{createdModelId}}", "host": ["{{baseUrl}}"], "path": ["api", "models", "{{createdModelId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Erreur : modification de owner interdite",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner\": \"2\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/models/{{createdModelId}}", "host": ["{{baseUrl}}"], "path": ["api", "models", "{{createdModelId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Suppression d'un modèle",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/models/{{createdModelId}}", "host": ["{{baseUrl}}"], "path": ["api", "models", "{{createdModelId}}"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Évaluations",
+      "item": [
+        {
+          "name": "Liste des évaluations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/evaluations?page=0&limit=5", "host": ["{{baseUrl}}"], "path": ["api", "evaluations"], "query": [{ "key": "page", "value": "0" }, { "key": "limit", "value": "5" }] }
+          },
+          "response": []
+        },
+        {
+          "name": "Évaluations d'un modèle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/models/{{modelId}}/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "models", "{{modelId}}", "evaluations"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Évaluations d'un utilisateur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}", "evaluations"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Création d'une évaluation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('createdEvaluationId', pm.response.json().id);",
+                  "    console.log('createdEvaluationId = ' + pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metric\": \"accuracy\",\n  \"value\": 0.93,\n  \"datasetName\": \"jeu-test-2026\",\n  \"comment\": \"Resultat obtenu avec la collection Postman\",\n  \"author\": \"{{userId}}\",\n  \"model\": \"{{modelId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "evaluations"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Erreur : valeur accuracy hors de [0,1]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metric\": \"accuracy\",\n  \"value\": 1.5,\n  \"datasetName\": \"jeu-test-2026\",\n  \"author\": \"{{userId}}\",\n  \"model\": \"{{modelId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "evaluations"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Suppression d'une évaluation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/evaluations/{{createdEvaluationId}}", "host": ["{{baseUrl}}"], "path": ["api", "evaluations", "{{createdEvaluationId}}"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Tags",
+      "item": [
+        {
+          "name": "Liste des tags",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/tags?page=0&limit=50", "host": ["{{baseUrl}}"], "path": ["api", "tags"], "query": [{ "key": "page", "value": "0" }, { "key": "limit", "value": "50" }] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Codes d'erreur",
+      "item": [
+        {
+          "name": "PARAMS_NOT_VALID - id non numérique",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/users/abc", "host": ["{{baseUrl}}"], "path": ["api", "users", "abc"] }
+          },
+          "response": []
+        },
+        {
+          "name": "RESOURCE_NOT_FOUND - id inexistant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/models/999999", "host": ["{{baseUrl}}"], "path": ["api", "models", "999999"] }
+          },
+          "response": []
+        },
+        {
+          "name": "PATH_NOT_FOUND - chemin inexistant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/inexistant", "host": ["{{baseUrl}}"], "path": ["api", "inexistant"] }
+          },
+          "response": []
+        },
+        {
+          "name": "BODY_NOT_VALID - champs obligatoires manquants",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

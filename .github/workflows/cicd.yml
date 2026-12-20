@@ -1,0 +1,230 @@
+name: CI/CD - Registre de modeles ML
+
+# Declenchement automatique a chaque push sur la branche principale.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GITHUB_TOKEN est fourni automatiquement par GitHub : aucun mot de passe,
+# jeton ou cle n'est stocke dans le depot.
+permissions:
+  contents: write   # archive des preuves d'execution dans evidence/
+  packages: write   # publication de l'image dans GitHub Container Registry
+
+env:
+  IMAGE: ghcr.io/hamzasibous/devops
+  EVIDENCE: evidence/run-${{ github.sha }}
+
+jobs:
+  # -------------------------------------------------------------------------
+  # 1. BUILD : installer les dependances, compiler, jouer les tests.
+  #    Le job suivant ne demarre que si celui-ci reussit (arret sur echec).
+  # -------------------------------------------------------------------------
+  build:
+    name: "1. Build (Maven verify)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Java 17 (cache Maven)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Compilation et tests
+        working-directory: tp1
+        run: |
+          set -o pipefail
+          mvn --batch-mode --no-transfer-progress clean verify 2>&1 | tee ../build-local.log
+
+      - name: Collecte des preuves de build
+        if: always()
+        run: |
+          mkdir -p "$EVIDENCE"
+          {
+            echo "job=build"
+            echo "commit=${{ github.sha }}"
+            echo "java=$(java -version 2>&1 | head -1)"
+            echo "result=${{ job.status }}"
+            echo "---- resume Maven ----"
+          } > "$EVIDENCE/build-summary.txt"
+          grep -E "Tests run:|BUILD (SUCCESS|FAILURE)" build-local.log >> "$EVIDENCE/build-summary.txt" 2>/dev/null || true
+          cp build-local.log "$EVIDENCE/build.log" 2>/dev/null || true
+
+      - name: Upload du log de build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-build
+          path: ${{ env.EVIDENCE }}/*
+          if-no-files-found: ignore
+
+  # -------------------------------------------------------------------------
+  # 2. PACKAGING : construire l'image depuis le Dockerfile et la pousser
+  #    dans GHCR avec un tag derive du commit (sha-<commit>) + latest.
+  # -------------------------------------------------------------------------
+  package:
+    name: "2. Packaging (Docker -> GHCR)"
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Connexion a GHCR (secret GITHUB_TOKEN)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construction et publication de l'image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./tp1
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Collecte des preuves d'image
+        run: |
+          mkdir -p "$EVIDENCE"
+          {
+            echo "=== Image publiee dans GitHub Container Registry ==="
+            echo "${{ env.IMAGE }}:sha-${{ github.sha }}"
+            echo "${{ env.IMAGE }}:latest"
+            echo "Digest : ${{ steps.push.outputs.digest }}"
+            echo "Commit d'origine : ${{ github.sha }}"
+          } | tee "$EVIDENCE/image.txt"
+
+      - name: Upload des preuves d'image
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-package
+          path: ${{ env.EVIDENCE }}/*
+
+  # -------------------------------------------------------------------------
+  # 3. DEPLOIEMENT : tirer l'image PUBLIE (pas une image locale) et demarrer
+  #    l'API avec Docker Compose, puis verifier qu'elle repond.
+  # -------------------------------------------------------------------------
+  deploy:
+    name: "3. Deploiement (Docker Compose) + test HTTP"
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Connexion a GHCR (secret GITHUB_TOKEN)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploiement depuis le registre
+        env:
+          IMAGE_REF: ghcr.io/hamzasibous/devops:sha-${{ github.sha }}
+        run: |
+          mkdir -p "$EVIDENCE"
+          {
+            echo "$ docker pull $IMAGE_REF"
+            docker pull "$IMAGE_REF"
+            echo
+            echo "$ IMAGE=$IMAGE_REF docker compose -f docker-compose.yml up -d"
+            IMAGE="$IMAGE_REF" docker compose -f docker-compose.yml up -d
+            echo
+            echo "$ docker compose ps"
+            docker compose -f docker-compose.yml ps
+          } 2>&1 | tee "$EVIDENCE/deploy.log"
+
+      - name: Attente et test de l'API deployee
+        run: |
+          set -e
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/api/users -o /tmp/users.json; then ok=1; break; fi
+            sleep 2
+          done
+          test "$ok" = "1"
+          curl -fsS http://localhost:8080/api/info | tee "$EVIDENCE/api-info.json"; echo
+          head -c 600 /tmp/users.json | tee "$EVIDENCE/api-users.json"; echo
+          {
+            echo
+            echo "$ curl -i http://localhost:8080/api/info"
+            curl -i -sS http://localhost:8080/api/info
+          } >> "$EVIDENCE/deploy.log" 2>&1
+
+      - name: Upload des preuves de deploiement
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-deploy
+          path: ${{ env.EVIDENCE }}/*
+          if-no-files-found: ignore
+
+  # -------------------------------------------------------------------------
+  # 4. ARCHIVE : rassemble les preuves des 3 etapes dans le depot afin de
+  #    pouvoir les consulter et les mettre en captures d'ecran.
+  #    [skip ci] evite qu'un commit de preuves redeclenche le pipeline.
+  # -------------------------------------------------------------------------
+  evidence:
+    name: "4. Archive des preuves"
+    needs: [build, package, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Telechargement des preuves
+        uses: actions/download-artifact@v4
+        with:
+          pattern: evidence-*
+          path: evidence/run-${{ github.sha }}
+          merge-multiple: true
+
+      - name: Resume d'execution
+        run: |
+          mkdir -p "$EVIDENCE"
+          cat > "$EVIDENCE/SUMMARY.md" <<EOF
+          # Execution CI/CD — commit ${{ github.sha }}
+
+          | Etape | Resultat |
+          |---|---|
+          | 1. Build (Maven verify) | ${{ needs.build.result }} |
+          | 2. Packaging (GHCR) | ${{ needs.package.result }} |
+          | 3. Deploiement + test HTTP | ${{ needs.deploy.result }} |
+
+          - Auteur du push : ${{ github.actor }}
+          - Image : \`ghcr.io/hamzasibous/devops:sha-${{ github.sha }}\`
+          - Date UTC : $(date -u +%FT%TZ)
+          EOF
+          cat "$EVIDENCE/SUMMARY.md"
+
+      - name: Commit des preuves
+        if: needs.build.result == 'success' && needs.package.result == 'success' && needs.deploy.result == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence
+          if git diff --cached --quiet; then
+            echo "Aucune nouvelle preuve."
+          else
+            git commit -m "ci: archive des preuves du run ${{ github.sha }} [skip ci]"
+            git push
+          fi

@@ -1,6 +1,6 @@
 # Architecture du projet et du pipeline CI/CD
 
-Auteure de cette documentation : **Hanae El haddani** (co-auteure : hamza sibous).
+Auteure de cette documentation : **Hanae El Haddani** (co-auteure : Hamza Sibous).
 
 ---
 

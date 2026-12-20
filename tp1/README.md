@@ -190,4 +190,4 @@ les preuves d'exécution dans [`evidence/`](../evidence/) et le rapport PDF dans
 
 Dépôt : https://github.com/hamzasibous/DevOps
 
-Auteurs (contributions égales) : Hanae El haddani, hamza sibous.
+Auteurs (contributions égales) : Hanae El Haddani, Hamza Sibous.

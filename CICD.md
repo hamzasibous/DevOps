@@ -1,6 +1,6 @@
 # Devoir 2 — Pipeline CI/CD du registre de modèles ML
 
-**Auteurs (contributions égales, 50/50) :** Hanae El haddani — hamza sibous  
+**Auteurs (contributions égales, 50/50) :** Hanae El Haddani — Hamza Sibous  
 **Dépôt :** https://github.com/hamzasibous/DevOps
 
 ---
@@ -82,7 +82,7 @@ chmod +x scripts/verify-deployment.sh
 ./scripts/verify-deployment.sh http://localhost:8080
 ```
 
-Ces livrables ont été rédigés et implémentés par **Hanae El haddani**, qui apparaît
+Ces livrables ont été rédigés et implémentés par **Hanae El Haddani**, qui apparaît
 comme auteure des commits correspondants dans l'historique GitHub.
 
 ## 7. Reproduire en local

@@ -3,7 +3,7 @@
 Document de référence du Devoir 1, enrichi pour le Devoir 2. Tous les chemins sont
 préfixés par `/api`. L'API écoute sur le port `8080`.
 
-Auteure de cette documentation : **Hanae El haddani** (co-auteure : hamza sibous).
+Auteure de cette documentation : **Hanae El Haddani** (co-auteure : Hamza Sibous).
 
 ---
 

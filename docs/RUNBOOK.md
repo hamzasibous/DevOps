@@ -1,7 +1,7 @@
 # Runbook — exploitation du pipeline CI/CD
 
 Ce guide décrit les commandes utiles pour vérifier, reproduire et dépanner le
-pipeline du Devoir 2. Auteur : **hamza sibous** (co-auteur : Hanae El haddani).
+pipeline du Devoir 2. Auteur : **Hamza Sibous** (co-auteur : Hanae El Haddani).
 
 ---
 

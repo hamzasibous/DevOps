@@ -3,13 +3,13 @@
 Format : date — auteur — modification. Les runs GitHub Actions cités sont ceux du
 20 décembre 2026.
 
-Auteurs : Hanae El haddani (`Hanae02-elhd`) et hamza sibous (`hamzasibous`).
+Auteurs : Hanae El Haddani (`Hanae02-elhd`) et Hamza Sibous (`hamzasibous`).
 
 ---
 
 ## 2026-12-20 — Devoir 2 : pipeline CI/CD
 
-### hamza sibous
+### Hamza Sibous
 
 * Ajout du `Dockerfile` multi-étages (Maven 17 → JRE 17, utilisateur non-root) dans `tp1/`.
 * Ajout de `docker-compose.yml` : déploiement de l'image publiée dans GHCR sur le port 8080.
@@ -24,9 +24,9 @@ Auteurs : Hanae El haddani (`Hanae02-elhd`) et hamza sibous (`hamzasibous`).
 * Ajout du rapport PDF `rapport/CICD_Hanae_El_haddani_hamza_sibous.pdf` (11 pages)
   et des 11 captures d'écran dans `rapport/captures/`.
 * Mise à jour de `tp1/README.md` avec les liens vers le pipeline, les preuves et le rapport.
-* Révision finale du rapport PDF : réécriture narrative, mise en page resserrée (9 pages) et ajout des captures des deux runs.
+* Révision finale du rapport PDF : réécriture narrative, mise en page resserrée, noms des auteurs normalisés (Hanae El Haddani & Hamza Sibous) et retrait des éléments superflus de la couverture.
 
-### Hanae El haddani
+### Hanae El Haddani
 
 * Modification de la constante `VERSION` de `1.0.0` à `1.1.0` — déclenchement automatique
   du second run, sans intervention manuelle.

@@ -180,6 +180,14 @@ src/main/java/com/devops/tp1/
 └── util/                         # validateurs partagés et mapping entité -> DTO
 ```
 
-Dépôt : *à renseigner (GitLab ou GitHub)*.
+## 6. Intégration continue (Devoir 2)
 
-Auteurs : *NOM1, NOM2*.
+Le pipeline GitHub Actions (`.github/workflows/cicd.yml`) construit l'API avec Maven,
+publie l'image Docker dans `ghcr.io/hamzasibous/devops` avec un tag correspondant au
+commit, puis déploie l'application avec `docker compose`. Voir [`CICD.md`](../CICD.md),
+les preuves d'exécution dans [`evidence/`](../evidence/) et le rapport PDF dans
+[`rapport/`](../rapport/).
+
+Dépôt : https://github.com/hamzasibous/DevOps
+
+Auteurs (contributions égales) : Hanae El haddani, hamza sibous.
